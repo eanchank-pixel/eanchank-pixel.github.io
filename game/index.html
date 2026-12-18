@@ -33,9 +33,10 @@ html,body{margin:0;height:100%;background:#070a12;color:#fff;font:16px/1.5 "Noto
 .how{color:#b4c2cf;margin:0 auto;max-width:44ch}
 .how kbd{display:inline-block;padding:0 8px;border-radius:6px;background:rgba(255,255,255,.14);font:700 14px/1.6 "Noto Sans KR",sans-serif}
 .levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin:26px 0 20px}
+.grp{grid-column:1/-1;margin:10px 0 -2px;text-align:left;font:400 22px Jua,sans-serif;color:#fff}.grp small{font:400 14px 'Noto Sans KR',sans-serif;color:#9fb0c0;margin-left:6px}
 .lv{position:relative;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.12);border-radius:18px;padding:16px 16px 14px;color:#fff;text-align:left;cursor:pointer;font:inherit;transition:border-color .2s,transform .2s}
 .lv:hover{border-color:var(--c);transform:translateY(-3px)}
-.lv b{display:block;font:400 24px/1.2 Jua,sans-serif;color:var(--c)}
+.lv b{display:block;font:400 24px/1.2 Jua,sans-serif;color:var(--c);padding-right:54px}
 .lv span{display:block;color:#b4c2cf;font-size:14px}
 .lv em{display:block;font-style:normal;margin-top:8px;font-size:14px;color:#ffd166;letter-spacing:.1em}
 .lv small{position:absolute;top:14px;right:14px;font-size:13px;color:#7f8fa0}
@@ -116,7 +117,18 @@ const LEVELS=[
   chords:[[50,1],[58,0],[53,0],[57,0]]},
  {name:'별똥별',desc:'대각선 칸과 빠른 템포',bpm:132,diff:3,c:'#ff7a3d',
   path:'RRRRRRRRCRCRCRRRRERERERRRR*RRRRDRDRRRRR*CCCCRRRREEEERRRR*RURURRRRRRRRR',
-  chords:[[52,1],[48,0],[55,0],[50,0]]}
+  chords:[[52,1],[48,0],[55,0],[50,0]]},
+ // ---- 신곡: 별빛 질주 (오리지널) · 5단계 ----
+ {song:'rush',name:'쉬움',desc:'2박에 한 칸, 천천히 길 익히기',bpm:140,rot:2,diff:1,max:5,c:'#7ee081',
+  path:'RRRRRRRRURRRRRDRRRRRUURRRRDDRRRRRRRRURRDRRRRURRDRRRRRRRR'},
+ {song:'rush',name:'보통',desc:'한 박에 한 칸, 계단과 회전',bpm:140,rot:1,diff:2,max:5,c:'#5fd3ff',
+  path:'RRRRRRRRURURURRRRRDRDRDRRRRRUUURRRDDDRRR*RRRRURURRRR*RRRRDRDRRRRRRRRUURRDDRRRRRRRR'},
+ {song:'rush',name:'어려움',desc:'대각선과 방향 바꾸기가 섞임',bpm:140,rot:1,diff:3,max:5,c:'#ffd166',
+  path:'RRRRRRRRCRCRCRRRRERERERRRR*RRDRDRDRRR*UURURURRRR*CCCCRRRREEEERRRR*RURURDRDRRRRRRR'},
+ {song:'rush',name:'매우 어려움',desc:'반 박에 한 칸, 16분 엇박',bpm:140,rot:.5,diff:4,max:5,c:'#ff7a3d',
+  path:'RRRRRRRRRRRRRRRRURURURURRRRRRRRRDRDRDRDRRRRRRRRR*RRRRRRRRURURURURRRRRRRRR*RRRRDDDDRRRRUUUURRRRRRRR'+'CRCRCRCRRRRRRRRRERERERERRRRRRRRR*RRRRDRDRDRDRRRRRURURURURRRRR*RRRRUUURRRRDDDRRRRRRRRRRRRRRRRRRRR'},
+ {song:'rush',name:'극악',desc:'대각선 + 연속 회전 + 16분 폭주',bpm:140,rot:.5,diff:5,max:5,c:'#ff5c8a',
+  path:'RRRRRRRRRRRRRRRRCRCRCRCRERERERER*RRRRURURDRDRRRR*CCRREERRCCRREERR*RRRRUUUURRRRDDDD*RRRRCRERCRERRRRRRRR'+'*URURURUR*DRDRDRDR*RRRRCCCCRRRREEEE*RRCRERCRERRR*UUURRRDDDRRR*CRERCRERCRERRRRR*RURDRURDRRRRRRRRRRRRRRRR'}
 ];
 const TAU=Math.PI*2,DIR={R:0,C:Math.PI/4,D:Math.PI/2,L:Math.PI,U:Math.PI*1.5,E:Math.PI*1.75};
 const mod=(a,m)=>((a%m)+m)%m;
@@ -185,6 +197,45 @@ function makeMusic(lv,A,B){
  return {stop(fade=.06){alive=false;clearInterval(iv);try{bus.gain.setTargetAtTime(0,AC.currentTime,fade);setTimeout(()=>bus.disconnect(),fade*12000)}catch(e){}}};
 }
 
+// 신곡 '별빛 질주' — 16분음표 단위, 24마디 구성 (인트로 4 · A 8 · 브레이크 4 · B 8)
+function piano(bus,t,f,dur,peak){
+ const g=AC.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+.004);g.gain.exponentialRampToValueAtTime(peak*.35,t+.08);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);g.connect(bus);
+ const o1=AC.createOscillator(),o2=AC.createOscillator(),g2=AC.createGain();o1.type='triangle';o1.frequency.value=f;o2.type='sine';o2.frequency.value=f*2;g2.gain.value=.35;
+ o1.connect(g);o2.connect(g2);g2.connect(g);o1.start(t);o2.start(t);o1.stop(t+dur+.02);o2.stop(t+dur+.02);
+}
+function makeRush(lv,A,B){
+ const bus=AC.createGain();bus.connect(master);
+ const CH=[[58,1],[54,0],[49,0],[56,0],[58,1],[54,0],[51,1],[53,0]];
+ const ARP=[0,2,3,1,2,3,4,3,0,2,3,1,2,4,3,2];
+ const LEAD=[[0,12],[2,12],[4,15],[6,17],[8,15],[10,12],[12,10],[14,12]];
+ let step=0,next=A,alive=true;const st=B/4;
+ const sched=()=>{
+  while(alive&&next<AC.currentTime+.15){
+   const t=next,k=step%16;
+   if(step<16){if(k%4===0)tone(bus,t,step===12?1760:1320,.06,'square',.12)}
+   else{
+    const bar=Math.floor((step-16)/16),sec=bar%24,ch=CH[bar%8],r=ch[0],third=ch[1]?3:4;
+    const tones=[r,r+third,r+7,r+12,r+12+third];
+    const main=(sec>=4&&sec<12)||sec>=16,brk=sec>=12&&sec<16;
+    // 피아노 16분 연타
+    piano(bus,t,mf(tones[ARP[k]]+12),st*3,brk?.07:.1);
+    if(k===0)piano(bus,t,mf(r),B*2,.09);
+    if(main){
+     if(k%4===0)kick(bus,t);
+     if(k===4||k===12){nz(bus,t,'bandpass',1700,.38,.18);tone(bus,t,200,.08,'triangle',.16)}
+     nz(bus,t,'highpass',8000,k%4===2?.2:.06,k%4===2?.09:.03);
+     if(k%2===0)tone(bus,t,mf(r-12+(k%4===2?12:0)),st*1.8,'sawtooth',.075);
+    }else if(sec<4){if(k%4===2)nz(bus,t,'highpass',8000,.07,.04)}
+    if(brk&&sec===15)nz(bus,t,'bandpass',800+k*400,.02+k*.012,st);
+    if(sec>=16){const L=LEAD.find(x=>x[0]===k%16);if(L&&!(bar%2===1&&k>=8))tone(bus,t,mf(r+12+L[1]),st*2.2,'square',.045)}
+   }
+   step++;next+=st;
+  }
+ };
+ sched();const iv=setInterval(sched,25);
+ return {stop(fade=.06){alive=false;clearInterval(iv);try{bus.gain.setTargetAtTime(0,AC.currentTime,fade);setTimeout(()=>bus.disconnect(),fade*12000)}catch(e){}}};
+}
+
 // ================= 상태 =================
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
@@ -195,18 +246,18 @@ const stars=[...Array(160)].map(()=>({x:Math.random(),y:Math.random(),z:Math.ran
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function heard(){return AC.currentTime-(AC.outputLatency||AC.baseLatency||0)-offset/1000}
-function hitTime(i){const s=G.map.seg[i];return G.T0+(s.start+s.beats)*G.B}
+function hitTime(i){const s=G.map.seg[i];return G.T0+(s.start+s.beats)*G.R}
 
 function start(li){
  audio();
  const lv=LEVELS[li],map=build(lv),B=60/lv.bpm;
  if(G&&G.music)G.music.stop();
  const A=AC.currentTime+.25;
- G={li,lv,map,B,A,T0:A+4*B,i:0,state:'play',hits:{p:0,g:0,o:0,m:0},trail:[],parts:[],shake:0,endAt:0};
- G.music=makeMusic(lv,A,B);
+ G={li,lv,map,B,R:B*(lv.rot||1),A,T0:A+4*B,i:0,state:'play',hits:{p:0,g:0,o:0,m:0},trail:[],parts:[],shake:0,endAt:0};
+ G.music=(lv.song==='rush'?makeRush:makeMusic)(lv,A,B);
  cam.x=0;cam.y=0;
  $('menu').hidden=true;$('result').hidden=true;$('hud').hidden=false;
- $('lvname').textContent=lv.name;$('lvname').style.color=lv.c;
+ $('lvname').textContent=lv.song==='rush'?'별빛 질주 · '+lv.name:lv.name;$('lvname').style.color=lv.c;
  $('tapHint').textContent=matchMedia('(hover: hover)').matches?'스페이스 · 아무 키 · 클릭':'화면을 탭해';
  updProg();
 }
@@ -261,8 +312,11 @@ function toMenu(){
 
 // ================= 메뉴 =================
 function renderLevels(){
- $('levels').innerHTML=LEVELS.map((lv,i)=>{const b=store.get('best'+i,0);const bt=b>=100?'★ 클리어 '+(b>100?Math.round((b-100)*1000)/10+'%':''):b?`최고 ${Math.floor(b)}%`:'';
-  return `<button class="lv" data-i="${i}" style="--c:${lv.c}"><small>BPM ${lv.bpm}</small><b>${i+1}. ${lv.name}</b><span>${lv.desc}</span><em>${'●'.repeat(lv.diff)}${'○'.repeat(3-lv.diff)} ${bt}</em></button>`}).join('');
+ const card=(lv,i)=>{const b=store.get('best'+i,0);const bt=b>=100?'★ 클리어 '+(b>100?Math.round((b-100)*1000)/10+'%':''):b?`최고 ${Math.floor(b)}%`:'';
+  return `<button class="lv" data-i="${i}" style="--c:${lv.c}"><small>${lv.song?(lv.rot===2?'2박':lv.rot===1?'1박':'½박')+'/칸':'BPM '+lv.bpm}</small><b>${lv.song?lv.diff+'단계 · ':(i+1)+'. '}${lv.name}</b><span>${lv.desc}</span><em>${'●'.repeat(lv.diff)}${'○'.repeat((lv.max||3)-lv.diff)} ${bt}</em></button>`};
+ const idx=LEVELS.map((lv,i)=>i);
+ $('levels').innerHTML='<h3 class="grp">기본 레벨</h3>'+idx.filter(i=>!LEVELS[i].song).map(i=>card(LEVELS[i],i)).join('')
+  +'<h3 class="grp">신곡 · 별빛 질주 <small>BPM 140 · 5단계</small></h3>'+idx.filter(i=>LEVELS[i].song==='rush').map(i=>card(LEVELS[i],i)).join('');
 }
 $('levels').addEventListener('click',e=>{const b=e.target.closest('.lv');if(b){e.stopPropagation();start(+b.dataset.i)}});
 $('practice').onchange=e=>{practice=e.target.checked};
@@ -330,7 +384,7 @@ function frame(nowMs){
 
  const i=Math.min(G.i,m.n-1),seg=m.seg[i];
  const piv=m.pos[G.i>=m.n?m.n:i];
- let th=seg.th0+seg.sign*Math.PI*(now-(G.T0+seg.start*G.B))/G.B;
+ let th=seg.th0+seg.sign*Math.PI*(now-(G.T0+seg.start*G.R))/G.R;
  if(G.state==='clear'){th=m.dirs[m.n-1]+Math.PI+seg.sign*(nowMs/1000)*2.4}
  const orb={x:piv.x+Math.cos(th),y:piv.y+Math.sin(th)};
  // 카메라
