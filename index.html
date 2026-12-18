@@ -5,25 +5,52 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>eanchank-pixel 포트폴리오</title>
 <meta name="description" content="eanchank-pixel이 만든 작품 모음">
+<meta name="theme-color" content="#0b0f14">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#0f1416);--card:light-dark(#ffffff,#182024);--ink:light-dark(#17201f,#eef3f1);--soft:light-dark(#5a6765,#a3b3b0);--line:light-dark(#e4e8e6,#26302f);--acc:#ff5a36}
 *{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif}
+
+/* ===== 히어로 ===== */
+.hero{position:relative;height:100vh;height:100svh;min-height:560px;background:#0b0f14;color:#fff;overflow:hidden;display:grid;place-items:center;text-align:center}
+#px{position:absolute;inset:0;width:100%;height:100%;display:block}
+.glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 50% at 50% 55%,rgba(11,15,20,.82),rgba(11,15,20,.35) 60%,transparent 80%)}
+.hero-in{position:relative;padding:0 20px;pointer-events:none}
+.hero-in a{pointer-events:auto}
+.kicker{font-weight:700;font-size:14px;letter-spacing:.35em;color:var(--acc);margin:0 0 18px;opacity:0;animation:fade .8s .2s forwards}
+.title{font:400 clamp(58px,13vw,148px)/.95 Jua,"Noto Sans KR",sans-serif;margin:0;letter-spacing:-.01em}
+.title span{display:inline-block;opacity:0;transform:translateY(60px) scale(.6) rotate(-8deg);animation:pop .7s cubic-bezier(.2,1.6,.4,1) forwards}
+.title .dash{color:var(--acc)}
+.title .row{display:block;white-space:nowrap}
+.sub{margin:22px auto 34px;max-width:34ch;font-size:clamp(16px,2.2vw,20px);color:#c8d3d6;opacity:0;animation:fade .9s 1.4s forwards}
+.cta{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 26px;border-radius:99px;background:var(--acc);color:#fff;font-weight:700;font-size:17px;text-decoration:none;box-shadow:0 10px 30px rgba(255,90,54,.45);opacity:0;animation:fade .9s 1.7s forwards;transition:transform .2s,box-shadow .2s}
+.cta:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(255,90,54,.6)}
+.cta:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.cta i{font-style:normal;display:inline-block;animation:bob 1.6s 2.6s infinite}
+.scroll{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);font-size:13px;letter-spacing:.2em;color:#8796a0;opacity:0;animation:fade 1s 2.4s forwards}
+.hint{position:absolute;top:18px;right:20px;font-size:13px;color:#7b8a93;opacity:0;animation:fade 1s 2.4s forwards}
+@keyframes pop{to{opacity:1;transform:none}}
+@keyframes fade{to{opacity:1}}
+@keyframes bob{50%{transform:translateY(5px)}}
+
+/* ===== 작품 목록 ===== */
 .wrap{max-width:1100px;margin:0 auto;padding:0 20px}
-header{padding:56px 0 28px}
-.tag{display:inline-block;font-size:14px;font-weight:700;color:var(--acc);letter-spacing:.04em;margin-bottom:10px}
-h1{font:400 clamp(38px,7vw,64px)/1.05 Jua,"Noto Sans KR",sans-serif;margin:0 0 12px}
-header p{margin:0;color:var(--soft);max-width:56ch}
-.count{margin:36px 0 14px;font-size:15px;color:var(--soft)}
+.works-head{padding:72px 0 8px}
+.works-head h2{font:400 clamp(32px,5vw,46px)/1.1 Jua,"Noto Sans KR",sans-serif;margin:0 0 6px}
+.works-head p{margin:0;color:var(--soft)}
+.count{margin:28px 0 14px;font-size:15px;color:var(--soft)}
 .grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px}
+.grid li{opacity:0;transform:translateY(30px);transition:opacity .7s,transform .7s}
+.grid li.show{opacity:1;transform:none}
 .card{display:flex;flex-direction:column;height:100%;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;color:inherit;text-decoration:none;transition:transform .2s,box-shadow .2s}
 .card:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,0,.12)}
 .card:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .thumb{aspect-ratio:16/10;display:grid;place-items:center;position:relative;overflow:hidden}
 .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
-.body h2{font:400 23px/1.2 Jua,"Noto Sans KR",sans-serif;margin:0}
+.body h3{font:400 23px/1.2 Jua,"Noto Sans KR",sans-serif;margin:0}
 .body p{margin:0;color:var(--soft);font-size:15px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:8px}
 .chips span{font-size:13px;padding:2px 10px;border-radius:99px;background:light-dark(#f1f3f2,#222c2f);color:var(--soft)}
@@ -41,16 +68,35 @@ header p{margin:0;color:var(--soft);max-width:56ch}
 .tray i:nth-child(5){grid-column:span 2}
 .tray i:nth-child(5)::after{background:#d9b56e}
 .badge{position:absolute;top:12px;left:12px;background:#fff;color:#17201f;font:400 14px/1 Jua,sans-serif;padding:6px 10px;border-radius:99px}
-footer{padding:48px 0 36px;color:var(--soft);font-size:14px}
-@media(prefers-reduced-motion:reduce){.card,.tray{transition:none}.card:hover{transform:none}.card:hover .tray{transform:rotate(-6deg)}}
+footer{padding:56px 0 36px;color:var(--soft);font-size:14px}
+
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ .kicker,.title span,.sub,.cta,.scroll,.hint{animation:none;opacity:1;transform:none}
+ .cta i{animation:none}
+ .grid li{opacity:1;transform:none;transition:none}
+ .card,.tray,.cta{transition:none}.card:hover{transform:none}.card:hover .tray{transform:rotate(-6deg)}
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header>
-<span class="tag">PORTFOLIO</span>
-<h1>eanchank-pixel의 작품들</h1>
-<p>직접 만든 작품을 모아 두는 곳이야. 카드를 누르면 그 작품으로 들어가.</p>
+<section class="hero" aria-label="소개">
+<canvas id="px" aria-hidden="true"></canvas>
+<div class="glow"></div>
+<div class="hero-in">
+<p class="kicker">PORTFOLIO</p>
+<h1 class="title" id="title" aria-label="eanchank-pixel"></h1>
+<p class="sub">픽셀 하나하나 직접 만든 작품들을 모아 둔 곳</p>
+<a class="cta" href="#works">작품 보러 가기 <i>↓</i></a>
+</div>
+<p class="hint" id="hint">화면 위로 마우스를 움직여 봐</p>
+<p class="scroll">SCROLL</p>
+</section>
+
+<div class="wrap" id="works">
+<header class="works-head">
+<h2>작품들</h2>
+<p>카드를 누르면 그 작품으로 들어가.</p>
 </header>
 <main>
 <p class="count" id="count"></p>
@@ -58,19 +104,79 @@ footer{padding:48px 0 36px;color:var(--soft);font-size:14px}
 </main>
 <footer>© eanchank-pixel · GitHub Pages로 만든 사이트</footer>
 </div>
+
 <script>
+// ===== 제목 글자 하나씩 튀어나오기 =====
+{
+ const t=document.getElementById('title');
+ const rows=['eanchank','-pixel'];let d=.35;
+ t.innerHTML=rows.map(r=>'<span class="row" aria-hidden="true">'+[...r].map(c=>{const s=`<span${c==='-'?' class="dash"':''} style="animation-delay:${d.toFixed(2)}s">${c}</span>`;d+=.06;return s}).join('')+'</span>').join('');
+}
+
+// ===== 픽셀 물결 배경 =====
+{
+ const cv=document.getElementById('px'),ctx=cv.getContext('2d');
+ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const COLORS=['#ff5a36','#ffb03a','#2ec4b6','#5b8cff','#b06bff'];
+ let W,H,S,cols,rows,cells,dpr;
+ const mouse={x:-9999,y:-9999,tx:-9999,ty:-9999,active:false};
+ const fit=()=>{dpr=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  S=W<600?18:24;cols=Math.ceil(W/S)+1;rows=Math.ceil(H/S)+1;cells=[];
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)cells.push({x,y,c:COLORS[(x*7+y*13)%COLORS.length],p:Math.random()*6.28,born:Math.hypot(x-cols/2,y-rows/2)*.035});
+ };
+ fit();addEventListener('resize',fit);
+ const hero=cv.parentElement;
+ hero.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();mouse.tx=e.clientX-r.left;mouse.ty=e.clientY-r.top;if(!mouse.active){mouse.x=mouse.tx;mouse.y=mouse.ty}mouse.active=true;document.getElementById('hint').style.opacity=0});
+ if(!matchMedia('(hover: hover)').matches)document.getElementById('hint').textContent='화면을 터치해 봐';
+ hero.addEventListener('pointerleave',()=>{mouse.active=false});
+ const t0=performance.now();
+ const draw=now=>{
+  const t=(now-t0)/1000;
+  ctx.clearRect(0,0,W,H);
+  // 마우스가 없을 땐 빛이 천천히 떠다님
+  if(!mouse.active){mouse.tx=W/2+Math.cos(t*.45)*W*.32;mouse.ty=H/2+Math.sin(t*.7)*H*.28}
+  mouse.x+=(mouse.tx-mouse.x)*.12;mouse.y+=(mouse.ty-mouse.y)*.12;
+  const R=Math.min(W,H)*.32;
+  for(const c of cells){
+   const age=t-c.born;if(age<0)continue;
+   const cx=c.x*S+S/2,cy=c.y*S+S/2;
+   const dist=Math.hypot(cx-mouse.x,cy-mouse.y);
+   const near=Math.max(0,1-dist/R);
+   const wave=(Math.sin(c.x*.35+c.y*.22-t*1.6+c.p*.15)+1)/2;
+   let a=.05+wave*.10+near*.85;
+   a*=Math.min(1,age*2.5);
+   const sz=(S-4)*(.35+.25*wave+.45*near)*Math.min(1,age*2.5);
+   ctx.globalAlpha=a;ctx.fillStyle=near>.05?c.c:'#3b4a57';
+   ctx.fillRect(cx-sz/2,cy-sz/2,sz,sz);
+  }
+  ctx.globalAlpha=1;
+  if(!calm)requestAnimationFrame(draw);
+ };
+ if(calm){mouse.x=W/2;mouse.y=H/2;draw(t0+5000)}else requestAnimationFrame(draw);
+}
+
+// ===== 작품 카드 =====
 // 새 작품을 올리면 여기에 한 줄씩 추가하면 돼
 const WORKS=[
  {href:'lunch/',title:'3D 급식판',desc:'12월 18일 점심 메뉴 9가지를 식판에 담아 3D로 돌려 볼 수 있게 만든 페이지.',tags:['3D','Three.js','급식'],thumb:'lunch',badge:'12.18 점심'}
 ];
 const THUMBS={
- lunch:'<div class="thumb t-lunch"><div class="tray"><i></i><i></i><i></i><i></i><i></i></div></div>'
+ lunch:'<div class="tray"><i></i><i></i><i></i><i></i><i></i></div>'
 };
+const TBG={lunch:'t-lunch'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('grid').innerHTML=WORKS.map(w=>`<li><a class="card" href="${esc(w.href)}">
-${(THUMBS[w.thumb]||'<div class="thumb" style="background:#ff5a36"></div>').replace('</div></div>',w.badge?`</div><span class="badge">${esc(w.badge)}</span></div>`:'</div></div>')}
-<div class="body"><h2>${esc(w.title)}</h2><p>${esc(w.desc)}</p><div class="chips">${w.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div><span class="go">보러 가기 →</span></div></a></li>`).join('');
+<div class="thumb ${TBG[w.thumb]||''}" ${TBG[w.thumb]?'':'style="background:#ff5a36"'}>${THUMBS[w.thumb]||''}${w.badge?`<span class="badge">${esc(w.badge)}</span>`:''}</div>
+<div class="body"><h3>${esc(w.title)}</h3><p>${esc(w.desc)}</p><div class="chips">${w.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div><span class="go">보러 가기 →</span></div></a></li>`).join('');
 document.getElementById('count').textContent=`작품 ${WORKS.length}개`;
+// 스크롤하면 카드가 차례로 떠오름
+{
+ const items=[...document.querySelectorAll('.grid li')];
+ if('IntersectionObserver' in window){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const i=items.indexOf(e.target);e.target.style.transitionDelay=(i%3)*.08+'s';e.target.classList.add('show');io.unobserve(e.target)}}),{threshold:.15});
+  items.forEach(li=>io.observe(li));
+ }else items.forEach(li=>li.classList.add('show'));
+}
 </script>
 </body>
 </html>
