@@ -67,6 +67,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR"
 .tray i:nth-child(4)::after{background:#efe9de;border-radius:50%}
 .tray i:nth-child(5){grid-column:span 2}
 .tray i:nth-child(5)::after{background:#d9b56e}
+/* 게임 썸네일 */
+.t-orbit{background:radial-gradient(circle at 50% 60%,#18224a,#070a12)}
+.orb{position:relative;width:100%;height:100%}
+.orb .lane{position:absolute;left:-5%;right:-5%;top:50%;height:22%;margin-top:-11%;background:#2b3763;border-radius:99px;transform:rotate(-8deg)}
+.orb .p1,.orb .p2{position:absolute;left:50%;top:50%;width:14%;aspect-ratio:1;margin:-7% 0 0 -7%;border-radius:50%}
+.orb .p1{background:radial-gradient(circle at 35% 35%,#ffe0b0,#ff7a3d);box-shadow:0 0 24px 6px rgba(255,122,61,.5)}
+.orb .p2{background:radial-gradient(circle at 35% 35%,#e0f6ff,#4fb8ff);box-shadow:0 0 24px 6px rgba(79,184,255,.5);animation:orbit 2.4s linear infinite}
+@keyframes orbit{from{transform:rotate(0) translateX(190%) rotate(0)}to{transform:rotate(360deg) translateX(190%) rotate(-360deg)}}
+@media(prefers-reduced-motion:reduce){.orb .p2{animation:none;transform:translateX(190%)}}
 .badge{position:absolute;top:12px;left:12px;background:#fff;color:#17201f;font:400 14px/1 Jua,sans-serif;padding:6px 10px;border-radius:99px}
 footer{padding:56px 0 36px;color:var(--soft);font-size:14px}
 
@@ -158,12 +167,14 @@ footer{padding:56px 0 36px;color:var(--soft);font-size:14px}
 // ===== 작품 카드 =====
 // 새 작품을 올리면 여기에 한 줄씩 추가하면 돼
 const WORKS=[
+ {href:'game/',title:'쌍둥이 궤도',desc:'두 행성이 서로를 축으로 돌며 길을 따라가는 리듬 게임. 박자에 맞춰 탭해서 3개 레벨을 깨 봐!',tags:['게임','리듬','Canvas'],thumb:'orbit',badge:'NEW 게임'},
  {href:'lunch/',title:'3D 급식판',desc:'12월 18일 점심 메뉴 9가지를 식판에 담아 3D로 돌려 볼 수 있게 만든 페이지.',tags:['3D','Three.js','급식'],thumb:'lunch',badge:'12.18 점심'}
 ];
 const THUMBS={
+ orbit:'<div class="orb"><i class="lane"></i><i class="p1"></i><i class="p2"></i></div>',
  lunch:'<div class="tray"><i></i><i></i><i></i><i></i><i></i></div>'
 };
-const TBG={lunch:'t-lunch'};
+const TBG={lunch:'t-lunch',orbit:'t-orbit'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('grid').innerHTML=WORKS.map(w=>`<li><a class="card" href="${esc(w.href)}">
 <div class="thumb ${TBG[w.thumb]||''}" ${TBG[w.thumb]?'':'style="background:#ff5a36"'}>${THUMBS[w.thumb]||''}${w.badge?`<span class="badge">${esc(w.badge)}</span>`:''}</div>
