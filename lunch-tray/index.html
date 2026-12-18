@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D 급식판 12월 18일 점심</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1517);--ink:light-dark(#14211f,#eef4f2);--soft:light-dark(#4b5b58,#a9bbb7);--table:light-dark(#1d6b63,#0f3d39);--acc:#ff5a36;--line:light-dark(#dfe7e5,#22312f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+header,main,footer{max-width:1240px;margin:0 auto;padding:0 16px}
+header{padding-top:24px;padding-bottom:14px}
+h1{font:400 clamp(32px,6vw,50px)/1.05 Jua,"Noto Sans KR",sans-serif;margin:0 0 8px}
+header p{margin:0;color:var(--soft);max-width:62ch}
+.stage{position:relative;height:clamp(420px,66vh,760px);background:var(--table);overflow:hidden;touch-action:none}
+.stage canvas{display:block;width:100%;height:100%;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+#labs{position:absolute;inset:0;pointer-events:none}
+.lab{min-height:0;position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:6px;padding:5px 11px 5px 5px;border:0;border-radius:99px;background:#fff;color:#14211f;font:400 15px/1.1 Jua,"Noto Sans KR",sans-serif;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.28);cursor:pointer;transition:background .2s,color .2s}
+.lab::after{content:"";position:absolute;left:50%;bottom:-7px;width:2px;height:8px;margin-left:-1px;background:#fff}
+.lab b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#fff;font:700 12px/1 "Noto Sans KR",sans-serif}
+.lab.on{background:var(--acc);color:#fff}.lab.on b{background:#fff;color:var(--acc)}.lab.on::after{background:var(--acc)}
+.labs-off .lab{display:none}
+.bar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}
+.bar button{pointer-events:auto}
+button{font:700 15px/1 "Noto Sans KR",sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:rgba(255,255,255,.94);color:#14211f;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true]{background:var(--acc);color:#fff}
+.hint{position:absolute;top:12px;left:12px;margin:0;color:#fff;font-size:14px;opacity:.85;pointer-events:none}
+#msg{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:16px;padding:24px;text-align:center}
+h2{font:400 26px/1.1 Jua,"Noto Sans KR",sans-serif;margin:28px 0 12px}
+ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:8px}
+ol button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:transparent;border:2px solid var(--line);color:var(--ink);padding:8px 12px;font-weight:400;font-size:16px;line-height:1.3}
+ol button b{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;font-size:13px}
+ol button.on{border-color:var(--acc)}
+footer{padding-top:22px;padding-bottom:32px;color:var(--soft);font-size:14px}
+footer p{margin:4px 0}
+@media(max-width:600px){.lab{font-size:14px;padding:3px}.lab:not(.on) span{display:none}.lab.on{padding-right:10px}.lab b{width:18px;height:18px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){.lab{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>12월 18일 금요일 점심</h1>
+<p>오늘 중식 9가지를 식판에 담아 봤어. 끌어서 돌려 보고, 휠이나 두 손가락으로 확대해 봐. 이름표나 아래 목록을 누르면 그 반찬이 통통 튀어.</p>
+</header>
+<section class="stage" id="stage" aria-label="3D 급식판">
+<div id="msg">급식판 불러오는 중…</div>
+<p class="hint">끌어서 돌리기 · 휠로 확대</p>
+<div id="labs"></div>
+<div class="bar">
+<button id="spin" aria-pressed="true">자동 회전</button>
+<button id="tags" aria-pressed="true">이름표</button>
+<button id="home">처음 시점</button>
+</div>
+</section>
+<main>
+<h2>오늘 중식 메뉴</h2>
+<ol id="menu"></ol>
+</main>
+<footer>
+<p>메뉴 출처: NEIS 교육정보 개방 포털 (여양고등학교 2026년 12월 18일 중식)</p>
+<p>반찬 모양은 메뉴 이름만 보고 그린 그림이라 실제 배식 모습이나 양은 다를 수 있어 (확인 필요).</p>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const stage=document.getElementById('stage'),labs=document.getElementById('labs'),msg=document.getElementById('msg');
+const DISHES=[
+ {n:'친환경혼합잡곡밥',s:'잡곡밥'},
+ {n:'한방닭곰탕',s:'한방닭곰탕'},
+ {n:'미트볼푸실리야채볶음',s:'미트볼푸실리볶음'},
+ {n:'무생채',s:'무생채'},
+ {n:'돼지불고기',s:'돼지불고기'},
+ {n:'두부계란전 · 쪽파간장',s:'두부계란전'},
+ {n:'네모떡꼬지',s:'네모떡꼬지'},
+ {n:'배추김치',s:'배추김치'},
+ {n:'아이스티라미수 컵케이크',s:'티라미수 컵케이크'}
+];
+document.getElementById('menu').innerHTML=DISHES.map((d,i)=>`<li><button data-i="${i}"><b>${i+1}</b>${d.n}</button></li>`).join('');
+
+let ok=false;
+try{ok=!!window.THREE&&!!document.createElement('canvas').getContext('webgl')}catch(e){}
+if(!ok){msg.textContent='이 브라우저에서는 3D 화면을 띄울 수 없어. 아래 메뉴 목록을 봐 줘.'}
+else{
+msg.remove();
+let seed=7;const R=()=>(seed=seed*16807%2147483647)/2147483647;
+const rr=(a,b)=>a+R()*(b-a);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=.95;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+
+const scene=new THREE.Scene();
+// 간단한 반사 환경 (스테인리스 광택용)
+{const env=new THREE.Scene();
+ env.add(new THREE.Mesh(new THREE.BoxGeometry(60,30,60),new THREE.MeshBasicMaterial({color:0x4a5755,side:THREE.BackSide})));
+ const lamp=(w,h,x,y,z,c)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);env.add(m)};
+ lamp(30,8,0,14,0,0xffffff);lamp(20,10,-28,4,6,0xdfe9ff);lamp(20,10,28,6,-6,0xfff0d8);lamp(50,4,0,-2,-29,0x2a6a62);
+ const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(env,0.03).texture;}
+
+const cam=new THREE.PerspectiveCamera(36,1,1,400);
+const HOME=new THREE.Vector3(0,54,46),TGT=new THREE.Vector3(2,1,1);
+cam.position.copy(HOME);
+const ctl=new THREE.OrbitControls(cam,renderer.domElement);
+ctl.target.copy(TGT);ctl.enableDamping=true;ctl.enablePan=false;
+ctl.minDistance=24;ctl.maxDistance=170;ctl.maxPolarAngle=Math.PI*.47;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ctl.autoRotate=!calm;ctl.autoRotateSpeed=.7;
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x3a5552,.55));
+const sun=new THREE.DirectionalLight(0xffffff,1.5);
+sun.position.set(18,42,22);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,near:1,far:120});sun.shadow.bias=-.0005;
+scene.add(sun);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.ShadowMaterial({opacity:.28}));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+
+const mats={};
+const M=(c,r=.7,m=0,o)=>{const k=c+'|'+r+'|'+m;if(!mats[k]){mats[k]=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:r,metalness:m},o));mats[k].color.convertSRGBToLinear()}return mats[k]};
+const add=(geo,mat,p,x,y,z,sh=true)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=sh;m.receiveShadow=true;p.add(m);return m};
+const spin=m=>{m.rotation.set(rr(0,6.3),rr(0,6.3),rr(0,6.3));return m};
+const flat=(m,t=.35)=>{m.rotation.set(rr(-t,t),rr(0,6.3),rr(-t,t));return m};
+
+// 식판
+const shape=(w,h,r)=>{const s=new THREE.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s};
+const steel=M(0xc6ccd1,.26,.92);
+const tray=new THREE.Group();scene.add(tray);
+{const fg=new THREE.ExtrudeGeometry(shape(44,30,3.2),{depth:.4,bevelEnabled:true,bevelSize:.25,bevelThickness:.2,bevelSegments:3,curveSegments:16});fg.rotateX(-Math.PI/2);
+ add(fg,steel,tray,0,0,0);
+ const rim=shape(44,30,3.2);rim.holes.push(shape(42.6,28.6,2.5));
+ const rg=new THREE.ExtrudeGeometry(rim,{depth:2.3,bevelEnabled:true,bevelSize:.25,bevelThickness:.25,bevelSegments:3,curveSegments:16});rg.rotateX(-Math.PI/2);
+ add(rg,steel,tray,0,0,0);
+ const wall=(w,d,x,z)=>{const g=new THREE.BoxGeometry(w,2,d);add(g,steel,tray,x,1.6,z);const cap=new THREE.CylinderGeometry(.27,.27,w>d?w:d,10);cap.rotateZ(Math.PI/2);if(d>w)cap.rotateY(Math.PI/2);add(cap,steel,tray,x,2.6,z)};
+ wall(42.6,.5,0,-3);
+ [-11,0,11].forEach(x=>wall(.5,11.8,x,-9));
+ wall(.5,17.6,-4,6);wall(.5,17.6,14,6);wall(7.8,.5,18,6);}
+const FY=.62;
+
+// 반찬 그룹
+const groups=[];
+const dish=(i,x,z,h,build)=>{const g=new THREE.Group();g.position.set(x,FY,z);g.userData={i,h,b:0};build(g);scene.add(g);groups[i]=g;return g};
+const sesame=(g,n,rx,rz,y0,yr)=>{const geo=new THREE.SphereGeometry(.09,5,3);geo.scale(1,.5,1.6);for(let k=0;k<n;k++){const m=add(geo,M(0xf3e4bd,.6),g,rr(-rx,rx),y0+R()*yr,rr(-rz,rz),false);m.rotation.y=R()*6}};
+
+// 1 잡곡밥
+dish(0,-13,6,4.4,g=>{
+ const mg=new THREE.SphereGeometry(1,48,24,0,Math.PI*2,0,Math.PI/2);mg.scale(7,2.9,7);
+ add(mg,M(0xf2ede3,.85),g,0,0,0);
+ const grain=new THREE.SphereGeometry(.2,6,4);grain.scale(1,.55,1.7);
+ const cols=[0x3a1f33,0x4a2a3f,0x8b6b3d,0xd8c28f,0xfbf8f2,0xfbf8f2];
+ for(let k=0;k<260;k++){const a=R()*6.283,v=Math.sqrt(R())*.97;const m=add(grain,M(cols[k%cols.length],.8),g,Math.cos(a)*v*7,2.9*Math.sqrt(1-v*v)-.05,Math.sin(a)*v*7,false);spin(m)}
+});
+// 2 한방닭곰탕
+dish(1,5,6,3.6,g=>{
+ add(new THREE.BoxGeometry(17.3,1.25,17.3),M(0xd9b56e,.12,0,{transparent:true,opacity:.95}),g,0,.62,0,false);
+ const ch=new THREE.IcosahedronGeometry(1.25,1);
+ for(let k=0;k<8;k++){const m=add(ch,M(k%3?0xeed5ad:0xe0c08e,.75),g,rr(-6,6),1.05,rr(-6,6));m.scale.set(rr(.9,1.5),rr(.6,.9),rr(.8,1.2));m.rotation.y=R()*6}
+ const jj=new THREE.SphereGeometry(.55,14,10);jj.scale(1,.85,1.4);
+ for(let k=0;k<3;k++)flat(add(jj,M(0x7e1d17,.35),g,rr(-6,6),1.35,rr(-6,6)));
+ const gin=new THREE.CylinderGeometry(.22,.12,2.2,8);gin.rotateZ(Math.PI/2);
+ for(let k=0;k<2;k++)add(gin,M(0xe9d7ad,.6),g,rr(-5,5),1.3,rr(-5,5)).rotation.y=R()*3;
+ const ring=new THREE.TorusGeometry(.32,.11,6,14);ring.rotateX(Math.PI/2);
+ for(let k=0;k<22;k++)add(ring,M(k%2?0x5fae3f:0x8cc85a,.5),g,rr(-7.5,7.5),1.29,rr(-7.5,7.5),false);
+});
+// 3 미트볼푸실리야채볶음
+dish(2,-5.5,-9,4,g=>{
+ class Helix extends THREE.Curve{getPoint(t,o=new THREE.Vector3()){const a=t*Math.PI*6;return o.set(Math.cos(a)*.34,t*2.2-1.1,Math.sin(a)*.34)}}
+ const fu=new THREE.TubeGeometry(new Helix(),60,.17,6);
+ for(let k=0;k<22;k++){const r=Math.sqrt(R())*3.6,a=R()*6.3;spin(add(fu,M(k%4?0xe2ad4e:0xc9822f,.55),g,Math.cos(a)*r,.6+(1-r/3.6)*1.5+R()*.4,Math.sin(a)*r*1.1))}
+ const mb=new THREE.SphereGeometry(.78,18,12);
+ for(let k=0;k<7;k++){const r=Math.sqrt(R())*3.2,a=R()*6.3;spin(add(mb,M(0x5c2a17,.6),g,Math.cos(a)*r,.8+(1-r/3.2)*1.3,Math.sin(a)*r*1.1))}
+ const cu=new THREE.BoxGeometry(.55,.35,.55),vc=[0xd3392a,0x3f8f35,0xf08a24,0xf3d04a];
+ for(let k=0;k<18;k++)spin(add(cu,M(vc[k%4],.5),g,rr(-3.8,3.8),rr(.4,2),rr(-4,4),false));
+});
+// 4 무생채
+dish(3,18,10.5,2.8,g=>{
+ const st=new THREE.CylinderGeometry(.075,.075,1,5);
+ for(let k=0;k<90;k++){const r=Math.sqrt(R())*2.7,a=R()*6.3;const m=add(st,M([0xf6c19c,0xee8b62,0xf9e2cc][k%3],.55),g,Math.cos(a)*r,.25+(1-r/2.7)*1.3+R()*.2,Math.sin(a)*r*1.1,false);m.scale.y=rr(1.4,2.6);m.rotation.set(Math.PI/2+rr(-.5,.5),R()*6,rr(-.3,.3))}
+ sesame(g,14,2,2,1,.7);
+});
+// 5 돼지불고기
+dish(4,-16.5,-9,3.8,g=>{
+ const sl=new THREE.BoxGeometry(2.6,.22,1.6);
+ for(let k=0;k<30;k++){const r=Math.sqrt(R())*3.4,a=R()*6.3;flat(add(sl,M([0x55240d,0x63300f,0x48200a,0x6e3812][k%4],.45),g,Math.cos(a)*r,.3+(1-r/3.4)*1.7+R()*.3,Math.sin(a)*r*1.15),.5)}
+ const on=new THREE.TorusGeometry(.8,.12,6,12,Math.PI);
+ for(let k=0;k<8;k++)spin(add(on,M(0xe8d3a1,.4),g,rr(-3,3),rr(.6,1.9),rr(-3.5,3.5)));
+ const sc=new THREE.CylinderGeometry(.13,.13,.9,6);
+ for(let k=0;k<10;k++)spin(add(sc,M(0x4f9a35,.5),g,rr(-3,3),rr(.6,2.1),rr(-3.5,3.5),false));
+ sesame(g,16,2.5,3,1.3,1);
+});
+// 6 두부계란전 · 쪽파간장
+dish(5,5.5,-9,2.6,g=>{
+ const jg=new THREE.ExtrudeGeometry(shape(2.6,1.9,.55),{depth:.35,bevelEnabled:true,bevelSize:.12,bevelThickness:.12,bevelSegments:2});jg.rotateX(-Math.PI/2);
+ [[-2,-3],[1.2,-3.1],[-2.2,0],[1,.1],[-.6,3.1],[2.4,3]].forEach(([x,z],k)=>{const m=add(jg,M(k%2?0xf0c33f:0xe9b636,.6),g,x,.2+(k%2)*.25,z);m.rotation.set(rr(-.12,.12),rr(-.4,.4),rr(-.12,.12))});
+ const dr=new THREE.SphereGeometry(.16,6,4);
+ for(let k=0;k<26;k++)add(dr,M(k%2?0x3c8a2f:0x5a2f12,.4),g,rr(-3,3.4),.8,rr(-4,4),false).scale.set(1,.4,1);
+});
+// 7 네모떡꼬지
+dish(6,16.5,-9,3,g=>{
+ const stick=new THREE.CylinderGeometry(.09,.09,9.4,8);stick.rotateZ(Math.PI/2);
+ const ck=new THREE.BoxGeometry(1.35,1.25,1.35);
+ [-3,0,3].forEach((z,k)=>{const sk=new THREE.Group();sk.position.set(0,.75,z);sk.rotation.y=rr(-.12,.12);g.add(sk);
+  add(stick,M(0xd8bb8a,.8),sk,0,0,0);
+  for(let j=0;j<4;j++)add(ck,M(0xb3301a,.28),sk,-2.7+j*1.8,0,0).rotation.x=rr(-.2,.2);
+  sesame(sk,8,3.2,.5,.6,.1)});
+});
+// 8 배추김치
+dish(7,18,1.5,2.8,g=>{
+ const lf=new THREE.SphereGeometry(1,14,8);lf.scale(1.35,.28,.8);
+ for(let k=0;k<18;k++){const r=Math.sqrt(R())*2.4,a=R()*6.3;flat(add(lf,M([0xc53220,0xd94a26,0xb8281a,0xe1b06a][k%4],.45),g,Math.cos(a)*r,.3+(1-r/2.4)*1.1+R()*.2,Math.sin(a)*r*1.2),.6)}
+});
+// 9 아이스티라미수 컵케이크 (식판 옆)
+dish(8,30,-7,6.4,g=>{
+ g.position.y=0;
+ add(new THREE.CylinderGeometry(2.4,1.9,2.4,28),M(0x6b3f22,.7),g,0,1.2,0);
+ const dome=new THREE.SphereGeometry(2.45,28,14,0,Math.PI*2,0,Math.PI/2);dome.scale(1,.45,1);add(dome,M(0x5c381f,.8),g,0,2.4,0);
+ const cr=new THREE.TorusGeometry(1.5,.75,14,28);cr.rotateX(Math.PI/2);add(cr,M(0xf6eedc,.6),g,0,3.3,0);
+ const cr2=new THREE.SphereGeometry(1.3,20,12);cr2.scale(1,.75,1);add(cr2,M(0xf6eedc,.6),g,0,3.9,0);
+ const co=new THREE.SphereGeometry(.09,5,3);
+ for(let k=0;k<120;k++){const a=R()*6.3,r=Math.sqrt(R())*1.9;add(co,M(0x4a2a15,.9),g,Math.cos(a)*r,4.2-r*.35+rr(0,.15),Math.sin(a)*r,false)}
+});
+// 숟가락 · 젓가락 (장식)
+{const cut=new THREE.Group();cut.position.set(4,0,19.5);scene.add(cut);
+ const h=new THREE.BoxGeometry(17,.25,.75);add(h,steel,cut,-5,.25,0);
+ const bowl=new THREE.SphereGeometry(1,24,12);bowl.scale(2.1,.35,1.45);add(bowl,steel,cut,4.8,.35,0);
+ const cs=new THREE.BoxGeometry(21,.28,.42);add(cs,steel,cut,-1,.2,2.1).rotation.y=.02;add(cs,steel,cut,-1,.2,2.9).rotation.y=-.02;}
+
+// 이름표
+labs.innerHTML=DISHES.map((d,i)=>`<button class="lab" data-i="${i}"><b>${i+1}</b><span>${d.s}</span></button>`).join('');
+const tags=[...labs.children],menuB=[...document.querySelectorAll('#menu button')];
+let cur=-1;
+const pick=i=>{cur=i;tags.forEach((t,k)=>t.classList.toggle('on',k===i));menuB.forEach((t,k)=>t.classList.toggle('on',k===i));if(i>=0&&!calm)groups[i].userData.b=1};
+labs.addEventListener('click',e=>{const b=e.target.closest('.lab');if(b)pick(+b.dataset.i)});
+document.getElementById('menu').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pick(+b.dataset.i);stage.scrollIntoView({behavior:calm?'auto':'smooth',block:'nearest'})}});
+
+// 3D 반찬 클릭
+const ray=new THREE.Raycaster(),pt=new THREE.Vector2();let down=null;
+renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;
+ const r=renderer.domElement.getBoundingClientRect();pt.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pt,cam);
+ const hit=ray.intersectObjects(groups,true)[0];if(!hit){pick(-1);return}
+ let o=hit.object;while(o&&o.userData.i===undefined)o=o.parent;if(o)pick(o.userData.i)});
+
+// 버튼
+const bSpin=document.getElementById('spin'),bTag=document.getElementById('tags');
+const setSpin=v=>{ctl.autoRotate=v;bSpin.setAttribute('aria-pressed',v)};setSpin(!calm);
+bSpin.onclick=()=>setSpin(!ctl.autoRotate);
+ctl.addEventListener('start',()=>setSpin(false));
+bTag.onclick=()=>{const on=bTag.getAttribute('aria-pressed')!=='true';bTag.setAttribute('aria-pressed',on);labs.classList.toggle('labs-off',!on)};
+document.getElementById('home').onclick=()=>{cam.position.copy(HOME);ctl.target.copy(TGT);ctl.update();pick(-1)};
+
+// 크기
+let W=1,H=1;
+let first=true;const fit=()=>{W=stage.clientWidth;H=stage.clientHeight;renderer.setSize(W,H,false);cam.aspect=W/H;cam.fov=36;cam.updateProjectionMatrix();HOME.set(0,54,46).multiplyScalar(Math.max(1,1.7/cam.aspect));if(first){cam.position.copy(HOME);first=false}};
+const ro=new ResizeObserver(fit);ro.observe(stage);fit();
+
+const v=new THREE.Vector3();
+const tick=()=>{
+ ctl.update();
+ groups.forEach((g,i)=>{const u=g.userData;if(u.b>0){u.b=Math.max(0,u.b-.025);const s=Math.sin((1-u.b)*Math.PI*3)*u.b;g.position.y=(i===8?0:FY)+Math.max(0,s)*2.2;g.scale.setScalar(1+s*.08)}
+  v.set(g.position.x,(i===8?0:FY)+u.h,g.position.z).project(cam);const t=tags[i];
+  if(v.z>1){t.style.visibility='hidden';return}
+  t.style.visibility='';t.style.transform=`translate(${((v.x+1)/2*W).toFixed(1)}px,${((1-v.y)/2*H).toFixed(1)}px) translate(-50%,calc(-100% - 8px))`;t.style.zIndex=i===cur?99999:Math.round((1-v.z)*9e4)});
+ renderer.render(scene,cam);requestAnimationFrame(tick)};
+tick();
+}
+}
+</script>
+</body>
+</html>
