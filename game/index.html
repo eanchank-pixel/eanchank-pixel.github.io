@@ -438,7 +438,7 @@ function toMenu(){
 
 // ================= 메뉴 =================
 function renderLevels(){
- const card=(lv,i)=>{const b=store.get('best'+i,0);const bt=b>=100?'★ 클리어'+(b>100?' 정확도 '+Math.round((b-100)*10000)/10+'%':''):b?`최고 ${Math.floor(b)}%`:'';
+ const card=(lv,i)=>{const b=store.get('best'+i,0);const bt=b>=100?'★ 클리어'+(b>100?' '+Math.round((b-100)*10000)/10+'%':''):b?`최고 ${Math.floor(b)}%`:'';
   return `<button class="lv${lv.legend?' lg':''}" data-i="${i}" style="--c:${lv.c}"><small>${lv.legend?'BPM '+lv.bpm:lv.song?(lv.rot===2?'2박':lv.rot===1?'1박':'½박')+'/칸':'BPM '+lv.bpm}</small><b>${lv.legend?'★ ':lv.song?lv.diff+'단계 · ':(i+1)+'. '}${lv.name}</b><span>${lv.desc}</span><em>${'●'.repeat(lv.diff)}${'○'.repeat((lv.max||3)-lv.diff)} ${bt}</em></button>`};
  const idx=LEVELS.map((lv,i)=>i);
  $('levels').innerHTML='<h3 class="grp">기본 레벨</h3>'+idx.filter(i=>!LEVELS[i].song).map(i=>card(LEVELS[i],i)).join('')
