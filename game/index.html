@@ -2,7 +2,14 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="쌍둥이 궤도">
 <title>쌍둥이 궤도 · 리듬 게임</title>
 <meta name="theme-color" content="#070a12">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,12 +18,12 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:#070a12;color:#fff;font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.top{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:14px;padding:12px 16px;pointer-events:none;z-index:4}
+.top{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));pointer-events:none;z-index:4}
 .top a,.top button{pointer-events:auto}
-.pill{display:inline-flex;align-items:center;min-height:40px;color:#fff;text-decoration:none;font:700 15px "Noto Sans KR",sans-serif;background:rgba(255,255,255,.1);padding:0 14px;border-radius:99px;border:0;cursor:pointer}
+.pill{display:inline-flex;align-items:center;min-height:40px;color:#fff;text-decoration:none;font:700 15px "Noto Sans KR",sans-serif;background:rgba(28,34,52,.88);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:0 14px;border-radius:99px;border:0;cursor:pointer}
 .pill:focus-visible,.btn:focus-visible,.lv:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
-#lvname{font:400 20px Jua,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.prog{flex:1;height:6px;background:rgba(255,255,255,.12);border-radius:3px;overflow:hidden;max-width:380px;margin-left:auto}
+#lvname{font:400 20px Jua,sans-serif;max-width:40vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prog{flex:1;min-width:70px;height:6px;background:rgba(255,255,255,.12);border-radius:3px;overflow:hidden;max-width:380px;margin-left:auto}
 .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff7a3d,#5fd3ff)}
 #pct{min-width:4.5ch;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 .hud{display:contents}.hud[hidden]{display:none}
@@ -28,6 +35,20 @@ html,body{margin:0;height:100%;background:#070a12;color:#fff;font:16px/1.5 "Noto
 .panel{position:fixed;inset:0;display:grid;place-items:center;background:rgba(7,10,18,.66);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);padding:72px 20px 24px;overflow:auto;z-index:3}
 .panel[hidden]{display:none}
 .box{max-width:680px;width:100%;text-align:center}
+html,body{-webkit-touch-callout:none;overscroll-behavior:none}
+.panel{touch-action:pan-y;-webkit-overflow-scrolling:touch;padding-top:max(72px,calc(env(safe-area-inset-top) + 60px));padding-bottom:max(24px,env(safe-area-inset-bottom))}
+#tapHint{bottom:max(28px,calc(env(safe-area-inset-bottom) + 16px))}
+.tc{display:none}
+@media (hover:none),(pointer:coarse){.kb{display:none}.tc{display:inline}}
+@media (max-width:600px){body.playing .back{display:none}#lvname{font-size:17px}}
+#fs[hidden],#install[hidden],#iosTip[hidden]{display:none}
+.mob{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.mob .btn{min-height:44px;font-size:15px}
+#iosTip{color:#b4c2cf;font-size:14px;margin:12px 0 0}
+#calib .big{font-size:clamp(60px,18vw,110px);color:#fff;margin:14px 0}
+#calDots{display:flex;gap:8px;justify-content:center;margin:12px 0 4px}
+#calDots i{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.15)}
+#calDots i.on{background:#ffd166}
 .box h1{font:400 clamp(44px,9vw,72px)/1 Jua,sans-serif;margin:0 0 10px;background:linear-gradient(90deg,#ff7a3d,#ffd166 45%,#5fd3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .box h2{font:400 clamp(38px,8vw,60px)/1.05 Jua,sans-serif;margin:0 0 8px}
 .how{color:#b4c2cf;margin:0 auto;max-width:44ch}
@@ -63,11 +84,12 @@ html,body{margin:0;height:100%;background:#070a12;color:#fff;font:16px/1.5 "Noto
 <canvas id="cv" aria-label="게임 화면"></canvas>
 
 <div class="top">
-<a class="pill" href="../">← 작품 목록</a>
+<a class="pill back" href="../">← 작품 목록</a>
 <div class="hud" id="hud" hidden>
 <span id="lvname"></span>
 <div class="prog"><i id="bar"></i></div>
 <span id="pct">0%</span>
+<button class="pill" id="fs" aria-label="전체 화면" hidden>⛶</button>
 <button class="pill" id="quit" aria-label="그만하고 메뉴로">✕</button>
 </div>
 </div>
@@ -78,18 +100,30 @@ html,body{margin:0;height:100%;background:#070a12;color:#fff;font:16px/1.5 "Noto
 <section class="panel" id="menu">
 <div class="box">
 <h1>쌍둥이 궤도</h1>
-<p class="how">두 행성이 서로를 축으로 빙글빙글 돌아. 도는 행성이 <b>다음 칸에 닿는 순간</b> 박자에 맞춰 <kbd>스페이스</kbd>나 아무 키, 또는 화면을 탭해!</p>
+<p class="how">두 행성이 서로를 축으로 빙글빙글 돌아. 도는 행성이 <b>다음 칸에 닿는 순간</b> 박자에 맞춰 <span class="kb"><kbd>스페이스</kbd>나 아무 키, 또는 화면을 클릭해!</span><span class="tc"><b>화면 아무 곳이나 탭</b>해! 빠른 연타는 두 엄지로 번갈아 치면 편해.</span></p>
 <div class="levels" id="levels"></div>
 <div class="opts">
 <label><input type="checkbox" id="practice"> 연습 모드 (놓쳐도 계속)</label>
-<span class="off">싱크 <button id="offm" aria-label="싱크 10밀리초 빠르게">−</button><span id="offv">0ms</span><button id="offp" aria-label="싱크 10밀리초 늦게">+</button></span>
+<span class="off"><button class="pill" id="calBtn" style="width:auto;height:auto;min-height:36px;font-size:14px">자동 싱크 맞추기</button> 싱크 <button id="offm" aria-label="싱크 10밀리초 빠르게">−</button><span id="offv">0ms</span><button id="offp" aria-label="싱크 10밀리초 늦게">+</button></span>
 <label><input type="checkbox" id="mute"> 소리 끄기</label>
 </div>
 <p class="note" style="color:#b4c2cf">길은 음악 리듬대로 그려져 있어. <b style="color:#c79bff">↺</b> 도는 방향 바뀜 · <b style="color:#ff5c8a">»</b> 빨라짐 · <b style="color:#7ee081">«</b> 느려짐. 칸마다 박자에 맞춰 '톡' 소리가 나.</p>
+<div class="mob"><button class="btn ghost" id="fs2" hidden>⛶ 전체 화면</button><button class="btn" id="install" hidden>📲 앱으로 설치</button></div>
+<p id="iosTip" hidden>📲 아이폰: Safari 아래쪽 <b>공유 버튼</b> → <b>홈 화면에 추가</b>를 누르면 앱처럼 설치돼.</p>
 <p class="note" style="margin-top:6px">판정이 계속 '늦어'로 나오면 싱크를 +로, '빨라'로 나오면 −로 맞춰 봐. 음악은 브라우저에서 직접 만든 소리야.</p>
 </div>
 </section>
 
+<section class="panel" id="calib" hidden>
+<div class="box">
+<h2 style="color:#ffd166">자동 싱크 맞추기</h2>
+<p class="how">딸깍 소리가 4번 울린 뒤부터, <b>소리에 맞춰 8번</b> 화면을 탭해 (키보드면 스페이스).<br>폰마다 소리가 늦게 나오는 정도가 달라서 이걸로 맞춰 줘.</p>
+<p class="big" id="calNum">준비</p>
+<div id="calDots"></div>
+<p class="how" id="calMsg"></p>
+<div class="btns"><button class="btn ghost" id="calBack">돌아가기</button></div>
+</div>
+</section>
 <section class="panel" id="result" hidden>
 <div class="box">
 <h2 id="rTitle"></h2>
@@ -434,7 +468,7 @@ function start(li){
   }
  },20);
  cam.x=0;cam.y=0;
- $('menu').hidden=true;$('result').hidden=true;$('hud').hidden=false;
+ $('menu').hidden=true;$('result').hidden=true;$('hud').hidden=false;document.body.classList.add('playing');
  $('lvname').textContent=lv.legend?'레전드 · '+lv.name:lv.song==='canon'||lv.song==='canonFull'?'캐논 변주곡 · '+lv.name:lv.song==='rush'?'별빛 질주 · '+lv.name:lv.name;$('lvname').style.color=lv.c;
  $('tapHint').textContent=matchMedia('(hover: hover)').matches?'스페이스 · 아무 키 · 클릭':'화면을 탭해';
  updProg();
@@ -483,7 +517,7 @@ function finish(ok){
 }
 function toMenu(){
  if(G&&G.music)G.music.stop();G=null;
- $('result').hidden=true;$('hud').hidden=true;$('count').textContent='';$('tapHint').textContent='';
+ $('result').hidden=true;$('hud').hidden=true;$('count').textContent='';document.body.classList.remove('playing');$('tapHint').textContent='';
  renderLevels();$('menu').hidden=false;
 }
 
@@ -535,7 +569,7 @@ const PA=['#ff7a3d','#ffe0b0'],PB=['#4fb8ff','#e0f6ff'];
 let last=performance.now();
 function frame(nowMs){
  const dt=Math.min(.05,(nowMs-last)/1000);last=nowMs;
- let S=Math.max(54,Math.min(110,Math.min(W,H)/6.5));
+ let S=W<H?Math.max(44,Math.min(90,W/7.2)):Math.max(54,Math.min(110,H/6.5));
  let pulse=0,down=false;
  if(G&&AC){const mb=(heard()-G.T0)/G.B;if(mb>-4&&G.state!=='fail'){const ph=mod(mb,1);pulse=Math.exp(-ph*7);down=mod(Math.floor(mb),4)===0;if(G.lv.song==='rush'&&mb>=0){const sec=Math.floor(mb/4)%24;if(sec<4||(sec>=12&&sec<16))pulse*=.45}if(G.lv.song==='canon'&&mb<8)pulse*=.4;if(G.lv.song==='canonFull'){const c=Math.floor(mb/16),L=c>=0&&c<G.lv.plan.length?G.lv.plan[c]:0;pulse*=[.25,.35,.5,.65,.8,1][L]}if(G.lv.song==='chip'&&mb>=0){const b=Math.floor(mb/4);if(b<2||(b>=10&&b<12))pulse*=.45;else pulse=Math.max(pulse,Math.exp(-mod(mb*2,1)*7)*.5)}}}
  // 배경
@@ -571,7 +605,7 @@ function frame(nowMs){
  if(G.state==='clear'){th=m.dirs[m.n-1]+Math.PI+seg.sign*(nowMs/1000)*2.4}
  const orb={x:piv.x+Math.cos(th),y:piv.y+Math.sin(th)};
  // 카메라
- let tx=0,ty=0,cn=0;for(let q=Math.min(G.i,m.n);q<=Math.min(G.i+3,m.n);q++){tx+=m.pos[q].x;ty+=m.pos[q].y;cn++}tx/=cn;ty/=cn;
+ let tx=0,ty=0,cn=0;for(let q=Math.min(G.i,m.n);q<=Math.min(G.i+(W<H?5:3),m.n);q++){tx+=m.pos[q].x;ty+=m.pos[q].y;cn++}tx/=cn;ty/=cn;
  const k=1-Math.pow(.003,dt);cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k;
  let sx=0,sy=0;if(G.shake>0&&!calm){G.shake-=dt;sx=(Math.random()-.5)*6*G.shake/.12;sy=(Math.random()-.5)*6*G.shake/.12}
  const X=x=>W/2+(x-cam.x)*S+sx,Y=y=>H/2+(y-cam.y)*S+sy;
@@ -624,7 +658,47 @@ function frame(nowMs){
  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__orbit={start,get G(){return G},LEVELS,build};
+// ================= 모바일: 전체 화면 · 앱 설치 · 자동 싱크 =================
+const de=document.documentElement,fsOK=!!(de.requestFullscreen||de.webkitRequestFullscreen);
+const toggleFS=e=>{e&&e.stopPropagation();try{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else(de.requestFullscreen||de.webkitRequestFullscreen).call(de)}catch(err){}};
+if(fsOK){$('fs').hidden=false;$('fs2').hidden=false;$('fs').onclick=toggleFS;$('fs2').onclick=toggleFS}
+const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone;
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('install').hidden=false});
+$('install').onclick=async e=>{e.stopPropagation();if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(err){}deferred=null;$('install').hidden=true};
+if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!standalone)$('iosTip').hidden=false;
+if(standalone){$('fs2').hidden=true}
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+
+let CAL=null;
+function calStart(){
+ audio();$('menu').hidden=true;$('calib').hidden=false;
+ const B=.6,A=AC.currentTime+.5,bus=AC.createGain();bus.connect(master);
+ for(let k=0;k<16;k++)tone(bus,A+k*B,k<4?1320:k%4===0?1760:1175,.05,'square',k<4?.12:.16);
+ CAL={A,B,bus,errs:[],end:A+16*B};
+ $('calDots').innerHTML='<i></i>'.repeat(8);$('calMsg').textContent='';$('calNum').textContent='준비';
+ const tick=()=>{if(!CAL)return;const t=AC.currentTime-(AC.outputLatency||AC.baseLatency||0)-CAL.A,k=Math.floor(t/CAL.B);
+  $('calNum').textContent=k<0?'준비':k<4?String(4-k):CAL.errs.length<8?'탭!':'끝';
+  if(AC.currentTime>CAL.end+.6||CAL.errs.length>=8){calDone();return}requestAnimationFrame(tick)};tick();
+}
+function calTap(){
+ if(!CAL)return;const t=AC.currentTime-(AC.outputLatency||AC.baseLatency||0)-CAL.A,k=Math.round(t/CAL.B);
+ if(k<4||k>15)return;CAL.errs.push(t-k*CAL.B);
+ [...$('calDots').children].forEach((d,i)=>d.classList.toggle('on',i<CAL.errs.length));
+}
+function calDone(){
+ const e=CAL.errs.slice().sort((a,b)=>a-b);try{CAL.bus.disconnect()}catch(err){}CAL=null;
+ if(e.length<5){$('calMsg').textContent='탭이 너무 적었어. 다시 해 볼래?';$('calNum').textContent='다시';return}
+ const med=e[Math.floor(e.length/2)];offset=Math.max(-300,Math.min(300,Math.round(med*1000/5)*5));store.set('offset',offset);showOff();
+ $('calNum').textContent=(offset>0?'+':'')+offset+'ms';$('calMsg').textContent='싱크를 '+(offset>0?'+':'')+offset+'ms로 맞췄어! 이제 판정이 정확해질 거야.';
+}
+$('calBtn').onclick=e=>{e.stopPropagation();calStart()};
+$('calBack').onclick=e=>{e.stopPropagation();CAL=null;$('calib').hidden=true;$('menu').hidden=false};
+$('calib').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;calTap()});
+addEventListener('keydown',e=>{if(CAL&&(e.key===' '||e.key==='Enter')){e.preventDefault();calTap()}},true);
+
+window.__orbit={start,get G(){return G},LEVELS,build,get offset(){return offset}};
 }
 </script>
 </body>
